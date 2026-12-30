@@ -1,4 +1,5 @@
 const axios = require("axios");
+const { reserveOutboundRequest } = require("./outbound-budget");
 
 const REQUEST_TIMEOUT_MS = 15000;
 
@@ -30,6 +31,7 @@ async function sendWhatsAppMessage(to, text) {
   };
 
   try {
+    reserveOutboundRequest();
     const res = await axios.post(url, payload, {
       headers: getHeaders(),
       timeout: REQUEST_TIMEOUT_MS,
@@ -56,6 +58,7 @@ async function markRead(messageId) {
   };
 
   try {
+    reserveOutboundRequest();
     await axios.post(url, payload, {
       headers: getHeaders(),
       timeout: REQUEST_TIMEOUT_MS,

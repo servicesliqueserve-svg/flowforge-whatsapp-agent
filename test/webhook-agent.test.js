@@ -3,6 +3,10 @@ const assert = require("node:assert/strict");
 const axios = require("axios");
 const { verifyWebhook, handleIncoming } = require("../webhook");
 const { getForgeReply } = require("../agent");
+const fs = require("node:fs");
+const os = require("node:os");
+const path = require("node:path");
+const { initializeLedger, getUsed } = require("../durable-ledger");
 const {
   verifyRequestSignature,
   verifyWebhookSignature,
@@ -151,6 +155,11 @@ test("Forge sends a chat-completion request and returns the model reply", async 
   const originalLog = console.log;
   const originalError = console.error;
   const previousKey = process.env.META_MODEL_API_KEY;
+  const keys = ["OUTBOUND_ENABLED", "OUTBOUND_MAX_REQUESTS", "OUTBOUND_LEDGER_PATH"];
+  const previous = Object.fromEntries(keys.map(k => [k, process.env[k]]));
+  const temp = fs.mkdtempSync(path.join(os.tmpdir(), "forge-review-model-"));
+  const ledger = path.join(temp, "ledger.sqlite");
+  initializeLedger(ledger);
   let request;
 
   process.env.META_MODEL_API_KEY = "test-model-key";
@@ -165,14 +174,23 @@ test("Forge sends a chat-completion request and returns the model reply", async 
   };
 
   try {
+    process.env.OUTBOUND_ENABLED = "true";
+    process.env.OUTBOUND_MAX_REQUESTS = "1";
+    process.env.OUTBOUND_LEDGER_PATH = ledger;
     const reply = await getForgeReply("test-session", "Hello Forge");
 
     assert.equal(reply, "Mocked reply");
+    assert.equal(getUsed(ledger), 1);
     assert.equal(request[0], "https://api.meta.ai/v1/chat/completions");
     assert.equal(request[1].model, "muse-spark-1.2");
     assert.equal(request[1].messages.at(-1).content, "Hello Forge");
     assert.equal(request[2].headers.Authorization, "Bearer test-model-key");
   } finally {
+    for (const k of keys) {
+      if (previous[k] === undefined) delete process.env[k];
+      else process.env[k] = previous[k];
+    }
+    fs.rmSync(temp, { recursive: true, force: true });
     axios.post = originalPost;
     console.log = originalLog;
     console.error = originalError;

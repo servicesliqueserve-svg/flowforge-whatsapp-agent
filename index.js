@@ -25,8 +25,8 @@ app.get("/", (req, res) => {
   });
 });
 
-app.get("/webhook", verifyWebhook);
-app.post("/webhook", handleIncoming);
+app.get(["/webhook", "/api/webhook"], verifyWebhook);
+app.post(["/webhook", "/api/webhook"], handleIncoming);
 
 const ALLOWED_ORIGINS = new Set(getAllowedOrigins());
 
