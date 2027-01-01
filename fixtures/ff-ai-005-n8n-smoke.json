@@ -1,0 +1,69 @@
+{
+  "id": "ffai005n8nsmoke",
+  "name": "FF-AI-005 isolated synthetic HTTP test",
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "nodes": [
+    {
+      "id": "manual-start",
+      "name": "Manual Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "synthetic-post",
+      "name": "Submit signed synthetic fixture",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        260,
+        0
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "http://127.0.0.1:18005/api/webhook",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "x-hub-signature-256",
+              "value": "sha256=3be7f488e9f0d3c02376380935e21eef5bb07a67fcb61ebee145727b26c50017"
+            }
+          ]
+        },
+        "sendBody": true,
+        "contentType": "raw",
+        "rawContentType": "application/json",
+        "body": "{\"object\":\"whatsapp_business_account\",\"entry\":[{\"id\":\"synthetic-waba\",\"changes\":[{\"field\":\"messages\",\"value\":{\"messaging_product\":\"whatsapp\",\"metadata\":{\"phone_number_id\":\"123456123\"},\"messages\":[{\"id\":\"wamid.n8n.ffai005.test\",\"from\":\"15555550123\",\"type\":\"text\",\"text\":{\"body\":\"synthetic n8n request\"}}]}}]}]}",
+        "options": {
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "responseFormat": "text"
+            }
+          }
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Manual Trigger": {
+      "main": [
+        [
+          {
+            "node": "Submit signed synthetic fixture",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  }
+}

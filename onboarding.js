@@ -1,4 +1,5 @@
 const axios = require("axios");
+const { reserveOutboundRequest } = require("./outbound-budget");
 
 // ── Meta Business AI Agent Onboarding ────────────────────
 // Based on: Agent Onboarding API v2.0.0
@@ -30,6 +31,7 @@ async function onboardAgent(entityId, accessToken, catalogId = null) {
   console.log(`[Onboarding] Endpoint : ${url}`);
 
   try {
+    reserveOutboundRequest();
     const response = await axios.post(url, body, {
       headers: {
         Authorization: `Bearer ${accessToken}`,

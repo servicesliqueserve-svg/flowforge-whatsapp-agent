@@ -23,7 +23,7 @@ function verifyWebhookSignature(req, res, rawBody) {
 }
 
 function verifyRequestSignature(req, res, rawBody) {
-  if (req.method === "POST" && req.path === "/webhook") {
+  if (req.method === "POST" && typeof req.path === "string" && /^(?:\/api)?\/webhook\/?$/i.test(req.path)) {
     verifyWebhookSignature(req, res, rawBody);
   }
 }

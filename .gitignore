@@ -2,3 +2,12 @@ node_modules/
 .env
 *.log
 .DS_Store
+
+# Keep production credentials and persistent inbox data out of Git.
+.env.*
+!.env.example
+*.sqlite
+*.sqlite-*
+*.sqlite3
+*.db
+*.db-*
